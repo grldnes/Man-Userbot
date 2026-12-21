@@ -45,8 +45,12 @@ load_dotenv("config.env")
 
 LOOP = get_event_loop()
 StartTime = time.time()
-repo = Repo()
-branch = repo.active_branch.name
+try:
+    repo = Repo()
+    branch = repo.active_branch.name
+except Exception:  # no .git directory, or detached HEAD
+    repo = None
+    branch = "Man-Userbot"
 
 # Global Variables
 COUNT_MSG = 0
