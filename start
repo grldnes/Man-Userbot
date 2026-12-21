@@ -1,7 +1,7 @@
+#!/bin/bash
 # Credits: @mrismanaziz
-# Copyright (C) 2022 Man-Userbot
-#
-# This file is a part of < https://github.com/mrismanaziz/Man-Userbot >
-# PLease read the GNU Affero General Public License in <https://github.com/mrismanaziz/Man-Userbot/blob/main/LICENSE/>.
-
-python3 -u -m userbot
+echo "[start] $(date -u +%FT%TZ) start script begin"
+echo "[start] python: $(python3 --version 2>&1)"
+echo "[start] cwd: $(pwd)"
+echo "[start] launching userbot (python3 -u -m userbot)"
+exec python3 -u -m userbot
