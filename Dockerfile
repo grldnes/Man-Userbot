@@ -1,11 +1,8 @@
 FROM mrismanaziz/man-userbot:buster
 
-RUN git clone -b Man-Userbot https://github.com/mrismanaziz/Man-Userbot /home/man-userbot/ \
-    && chmod 777 /home/man-userbot \
-    && mkdir /home/man-userbot/bin/
-
-COPY start /home/man-userbot/start
-
+# Use this repository's code (not a fresh upstream clone) so our fixes actually run.
+RUN mkdir -p /home/man-userbot/bin/ && chmod 777 /home/man-userbot
 WORKDIR /home/man-userbot/
+COPY . /home/man-userbot/
 
 CMD [ "bash", "start" ]

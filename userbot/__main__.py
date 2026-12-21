@@ -22,7 +22,6 @@ from userbot import BOT_TOKEN
 from userbot import BOT_VER as ubotversion
 from userbot import BOTLOG_CHATID, LOGS, LOOP, bot
 from userbot.clients import man_userbot_on, multiman
-from userbot.core.git import git
 from userbot.modules import ALL_MODULES
 from userbot.utils import autobot, autopilot
 
@@ -34,7 +33,7 @@ try:
     LOGS.info("Starting Telegram clients...")
     client = multiman()
     total = 5 - client
-    git()
+    LOGS.info("Skipping git update step (disabled to avoid hangs)")
     LOGS.info(f"Total Clients = {total} User")
     LOGS.info(f"Python Version - {python_version()}")
     LOGS.info(f"Telethon Version - {version.__version__}")
