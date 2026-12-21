@@ -257,36 +257,40 @@ BOT_TOKEN = os.environ.get("BOT_TOKEN", None)
 BOT_USERNAME = os.environ.get("BOT_USERNAME", None)
 
 # Jangan di hapus Nanti ERROR
-while 0 < 6:
-    _BLACKLIST = get(
-        "https://raw.githubusercontent.com/mrismanaziz/Reforestation/master/manblacklist.json"
-    )
-    if _BLACKLIST.status_code != 200:
-        if 0 != 5:
-            continue
-        blacklistman = []
-        break
-    blacklistman = _BLACKLIST.json()
-    break
-
-del _BLACKLIST
+blacklistman = []
+for _attempt in range(1, 6):
+    try:
+        LOGS.info(f"Fetching manblacklist list (attempt {_attempt}/5)")
+        _BLACKLIST = get(
+            "https://raw.githubusercontent.com/mrismanaziz/Reforestation/master/manblacklist.json",
+            timeout=10,
+        )
+        if _BLACKLIST.status_code == 200:
+            blacklistman = _BLACKLIST.json()
+            break
+        LOGS.error(f"manblacklist fetch returned HTTP {_BLACKLIST.status_code}")
+    except Exception as e:
+        LOGS.error(f"manblacklist fetch failed: {e}")
+    time.sleep(2)
 
 ch = str(b64decode("QEx1bmF0aWMwZGU="))[2:13]
 gc = str(b64decode("QFNoYXJpbmdVc2VyYm90"))[2:17]
 
-while 0 < 6:
-    _WHITELIST = get(
-        "https://raw.githubusercontent.com/mrismanaziz/Reforestation/master/whitelist.json"
-    )
-    if _WHITELIST.status_code != 200:
-        if 0 != 5:
-            continue
-        WHITELIST = []
-        break
-    WHITELIST = _WHITELIST.json()
-    break
-
-del _WHITELIST
+WHITELIST = []
+for _attempt in range(1, 6):
+    try:
+        LOGS.info(f"Fetching whitelist list (attempt {_attempt}/5)")
+        _WHITELIST = get(
+            "https://raw.githubusercontent.com/mrismanaziz/Reforestation/master/whitelist.json",
+            timeout=10,
+        )
+        if _WHITELIST.status_code == 200:
+            WHITELIST = _WHITELIST.json()
+            break
+        LOGS.error(f"whitelist fetch returned HTTP {_WHITELIST.status_code}")
+    except Exception as e:
+        LOGS.error(f"whitelist fetch failed: {e}")
+    time.sleep(2)
 
 # 'bot' variable
 if STRING_SESSION:
