@@ -5,7 +5,9 @@
 # This file is a part of < https://github.com/mrismanaziz/Man-Userbot/ >
 # t.me/SharingUserbot & t.me/Lunatic0de
 
+import asyncio
 import sys
+import time
 
 from telethon.utils import get_peer_id
 
@@ -41,6 +43,41 @@ async def man_client(client):
     client.uid = get_peer_id(client.me)
 
 
+START_TIMEOUT = 60
+GET_ME_TIMEOUT = 30
+
+
+def _timed(label, coro, timeout):
+    t0 = time.monotonic()
+    LOGS.info(f"{label}: begin (timeout {timeout}s)")
+    try:
+        res = LOOP.run_until_complete(asyncio.wait_for(coro, timeout))
+    except asyncio.TimeoutError:
+        LOGS.error(f"{label}: TIMED OUT after {timeout}s")
+        raise
+    except Exception as e:
+        LOGS.error(f"{label}: failed after {time.monotonic() - t0:.1f}s: {e!r}")
+        raise
+    LOGS.info(f"{label}: ok in {time.monotonic() - t0:.1f}s")
+    return res
+
+
+def start_checked(client, label):
+    """connect, verify the session is authorized, start and get_me with timeouts."""
+    _timed(f"{label} connect()", client.connect(), START_TIMEOUT)
+    authorized = _timed(
+        f"{label} is_user_authorized()", client.is_user_authorized(), GET_ME_TIMEOUT
+    )
+    LOGS.info(f"{label}: session authorized = {authorized}")
+    if not authorized:
+        raise RuntimeError(
+            f"{label}: session is NOT authorized (invalid/expired STRING_SESSION); "
+            "refusing to start since it would prompt for login"
+        )
+    _timed(f"{label} start()", client.start(), START_TIMEOUT)
+    return _timed(f"{label} get_me()", client.get_me(), GET_ME_TIMEOUT)
+
+
 def multiman():
     if 844432220 not in DEVS:
         LOGS.warning(EOL.format(version))
@@ -55,7 +92,7 @@ def multiman():
     if STRING_SESSION:
         try:
             LOGS.info("Starting main Telegram client (STRING_SESSION)...")
-            bot.start()
+            start_checked(bot, "main client")
             LOGS.info("Main Telegram client started, starting PyTgCalls...")
             call_py.start()
             LOGS.info("PyTgCalls started")
