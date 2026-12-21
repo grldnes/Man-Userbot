@@ -54,8 +54,11 @@ def multiman():
     failed = 0
     if STRING_SESSION:
         try:
+            LOGS.info("Starting main Telegram client (STRING_SESSION)...")
             bot.start()
+            LOGS.info("Main Telegram client started, starting PyTgCalls...")
             call_py.start()
+            LOGS.info("PyTgCalls started")
             LOOP.run_until_complete(man_client(bot))
             user = bot.get_me()
             name = user.first_name
@@ -67,7 +70,9 @@ def multiman():
                 LOGS.warning(MSG_BLACKLIST.format(name, version))
                 sys.exit(1)
         except Exception as e:
-            LOGS.info(str(e))
+            LOGS.error(f"Main client failed to start: {e}", exc_info=True)
+    else:
+        LOGS.warning("STRING_SESSION env var is not set; client will prompt for login")
 
     if STRING_2:
         try:
