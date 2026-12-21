@@ -26,9 +26,12 @@ from userbot.core.git import git
 from userbot.modules import ALL_MODULES
 from userbot.utils import autobot, autopilot
 
+LOGS.info("Loading modules...")
 try:
     for module_name in ALL_MODULES:
         imported_module = import_module(f"userbot.modules.{module_name}")
+    LOGS.info(f"Modules loaded: {len(ALL_MODULES)}")
+    LOGS.info("Starting Telegram clients...")
     client = multiman()
     total = 5 - client
     git()
@@ -44,11 +47,13 @@ except BaseException as e:
     sys.exit(1)
 
 
+LOGS.info("Running startup tasks (man_userbot_on)...")
 LOOP.run_until_complete(man_userbot_on())
 if not BOTLOG_CHATID:
     LOOP.run_until_complete(autopilot())
 if not BOT_TOKEN:
     LOOP.run_until_complete(autobot())
+LOGS.info("Startup complete, waiting for events")
 if len(sys.argv) not in (1, 3, 4):
     bot.disconnect()
 else:

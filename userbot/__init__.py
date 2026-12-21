@@ -73,6 +73,7 @@ logging.getLogger("pytgcalls").setLevel(logging.ERROR)
 logging.getLogger("telethon.network.mtprotosender").setLevel(logging.ERROR)
 logging.getLogger("telethon.network.connection.connection").setLevel(logging.ERROR)
 LOGS = getLogger(__name__)
+LOGS.info("Userbot starting: logging initialised")
 
 if version_info[0] < 3 or version_info[1] < 8:
     LOGS.info(
@@ -89,19 +90,25 @@ if CONFIG_CHECK := os.environ.get(
     )
     sys.exit(1)
 
-while 0 < 6:
-    _DEVS = get(
-        "https://raw.githubusercontent.com/mrismanaziz/Reforestation/master/DEVS.json"
-    )
-    if _DEVS.status_code != 200:
-        if 0 != 5:
-            continue
-        DEVS = [844432220, 1906014306, 1382636419, 2133486058]
-        break
-    DEVS = _DEVS.json()
-    break
+DEVS = [844432220, 1906014306, 1382636419, 2133486058]
+_DEVS_URL = (
+    "https://raw.githubusercontent.com/mrismanaziz/Reforestation/master/DEVS.json"
+)
+for _attempt in range(1, 6):
+    try:
+        LOGS.info(f"Fetching DEVS list (attempt {_attempt}/5)")
+        _DEVS = get(_DEVS_URL, timeout=10)
+        if _DEVS.status_code == 200:
+            DEVS = _DEVS.json()
+            LOGS.info("DEVS list fetched")
+            break
+        LOGS.error(f"DEVS fetch returned HTTP {_DEVS.status_code}")
+    except Exception as e:
+        LOGS.error(f"DEVS fetch failed: {e}")
+    time.sleep(2)
+else:
+    LOGS.warning("Could not fetch DEVS list after 5 attempts, using built-in default")
 
-del _DEVS
 
 SUDO_USERS = {int(x) for x in os.environ.get("SUDO_USERS", "").split()}
 BL_CHAT = {int(x) for x in os.environ.get("BL_CHAT", "").split()}
